@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="es-AR" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MeliFlow — Agendá tu Demo de 30 min</title>
+  <meta name="description" content="MeliFlow se ocupa de la operación diaria de tu cuenta de Mercado Libre. Agendá una demo de 30 minutos." />
+  <meta name="theme-color" content="#141414" />
+
+  <!-- Fonts: Geist & Geist Mono (idénticas a meliflow.ar) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Meta Pixel Code (MeliFlow Prod Pixel: 1929552514672630) -->
+  <script>
+    !function(f,b,e,v,n,t,s)
+    {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+    f.fbq.apply(n,arguments):n.queue.push(arguments)};
+    if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+    n.queue=[];t=b.createElement(e);t.async=!0;
+    t.src=v;s=b.getElementsByTagName(e)[0];
+    s.parentNode.insertBefore(t,s)}(window, document,'script',
+    'https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init', '1929552514672630');
+    fbq('track', 'PageView');
+  </script>
+  <noscript>
+    <img height="1" width="1" style="display:none"
+         src="https://www.facebook.com/tr?id=1929552514672630&ev=PageView&noscript=1" />
+  </noscript>
+  <!-- End Meta Pixel Code -->
+
+  <style>
+    :root {
+      --background: #141414;
+      --foreground: #fafafa;
+      --card: #1c1c1c;
+      --well: #161616;
+      --raised: #242424;
+      --raised-edge: rgba(255, 255, 255, 0.08);
+      --border: rgba(255, 255, 255, 0.10);
+      --input-border: rgba(255, 255, 255, 0.14);
+      --muted-foreground: #a1a1aa;
+      --primary: #ebebeb;
+      --primary-foreground: #171717;
+      --live: #00d97e;
+      --destructive: #f87171;
+      --radius: 0.5rem;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Geist', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--background);
+      color: var(--foreground);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 28px 16px 48px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Fondo atmosférico meliflow.ar (lava-field + grain) */
+    .bg-wash {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(ellipse 58% 36% at 50% -6%, rgba(124, 77, 255, 0.18), transparent 70%),
+        radial-gradient(ellipse 46% 32% at 22% 8%, rgba(61, 92, 255, 0.12), transparent 65%),
+        radial-gradient(ellipse 42% 30% at 80% 10%, rgba(34, 176, 168, 0.12), transparent 65%);
+    }
+
+    .bg-grain {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      opacity: 0.035;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 448px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Header */
+    .header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      margin-bottom: 18px;
+    }
+
+    .brand svg {
+      width: 28px;
+      height: 23px;
+    }
+
+    .brand-name {
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: -0.025em;
+      color: var(--foreground);
+    }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--well);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-family: 'Geist Mono', monospace;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--muted-foreground);
+      margin-bottom: 14px;
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--live);
+      box-shadow: 0 0 8px rgba(0, 217, 126, 0.6);
+    }
+
+    h1 {
+      font-size: clamp(28px, 6vw, 34px);
+      font-weight: 600;
+      letter-spacing: -0.045em;
+      line-height: 1.06;
+      margin-bottom: 12px;
+      color: rgba(250, 250, 250, 0.88);
+    }
+
+    /* Utilidad lava-text exacta de meliflow.ar */
+    .lava-text {
+      display: block;
+      background-image:
+        radial-gradient(closest-side, #a78bfa, transparent),
+        radial-gradient(closest-side, #34d399, transparent),
+        radial-gradient(closest-side, #22d3ee, transparent),
+        radial-gradient(closest-side, #7c4dff, transparent),
+        linear-gradient(100deg, #7c6cff, #4f8dff 55%, #33c9d6);
+      background-size: 55% 320%, 50% 300%, 62% 340%, 52% 300%, 100% 100%;
+      background-position: 0% 24%, 100% 76%, 62% 0%, 22% 100%, 50% 50%;
+      background-repeat: no-repeat;
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+      -webkit-text-fill-color: transparent;
+      animation: lava-text 18s ease-in-out infinite;
+    }
+
+    @keyframes lava-text {
+      0%, 100% { background-position: 0% 24%, 100% 76%, 62% 0%, 22% 100%, 50% 50%; }
+      33% { background-position: 72% 84%, 18% 16%, 0% 62%, 92% 28%, 50% 50%; }
+      66% { background-position: 100% 18%, 54% 100%, 94% 40%, 44% 70%, 50% 50%; }
+    }
+
+    .subtitle {
+      font-size: 14.5px;
+      color: var(--muted-foreground);
+      max-width: 380px;
+      margin: 0 auto;
+    }
+
+    /* Card estilo meliflow.ar (--card + hairline border) */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: calc(var(--radius) * 1.5);
+      padding: 22px 20px;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.45), inset 0 1px 0 var(--raised-edge);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+    }
+
+    .step-badge {
+      font-family: 'Geist Mono', monospace;
+      font-size: 11px;
+      color: var(--muted-foreground);
+      background: var(--well);
+      border: 1px solid var(--border);
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    /* Form */
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 500;
+      margin-bottom: 6px;
+      color: #d4d4d8;
+    }
+
+    label .req {
+      color: #34d399;
+    }
+
+    input, select {
+      width: 100%;
+      background: var(--well);
+      border: 1px solid var(--input-border);
+      border-radius: var(--radius);
+      color: var(--foreground);
+      font-family: inherit;
+      font-size: 14.5px;
+      padding: 10px 12px;
+      outline: none;
+      transition: border-color 0.15s, background-color 0.15s, box-shadow 0.15s;
+      appearance: none;
+    }
+
+    input:focus, select:focus {
+      background: #121212;
+      border-color: rgba(255, 255, 255, 0.38);
+      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.06);
+    }
+
+    input::placeholder {
+      color: #71717a;
+    }
+
+    .phone-row {
+      display: grid;
+      grid-template-columns: 102px 1fr;
+      gap: 8px;
+    }
+
+    .select-wrap {
+      position: relative;
+    }
+
+    .select-wrap::after {
+      content: "▾";
+      position: absolute;
+      right: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted-foreground);
+      pointer-events: none;
+      font-size: 12px;
+    }
+
+    /* Botón primario crisp de meliflow.ar */
+    .btn-primary {
+      width: 100%;
+      border: 1px solid transparent;
+      border-radius: var(--radius);
+      background: var(--primary);
+      color: var(--primary-foreground);
+      font-family: inherit;
+      font-size: 14.5px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      padding: 12px 16px;
+      cursor: pointer;
+      margin-top: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.92;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.99);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .error-msg {
+      color: var(--destructive);
+      font-size: 12px;
+      margin-top: 5px;
+      display: none;
+    }
+
+    .error-msg.visible {
+      display: block;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Step 2: Calendario */
+    .cal-sub {
+      font-size: 13px;
+      color: var(--muted-foreground);
+      margin-bottom: 16px;
+    }
+
+    .cal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .cal-month {
+      font-size: 14px;
+      font-weight: 600;
+      text-transform: capitalize;
+    }
+
+    .cal-nav {
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--raised);
+      color: var(--foreground);
+      font-size: 15px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: border-color 0.15s;
+    }
+
+    .cal-nav:hover:not(:disabled) {
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+
+    .cal-nav:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
+
+    .cal-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      text-align: center;
+      font-family: 'Geist Mono', monospace;
+      font-size: 10.5px;
+      color: var(--muted-foreground);
+      margin-bottom: 8px;
+    }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+    }
+
+    .cal-day {
+      aspect-ratio: 1 / 1;
+      border-radius: var(--radius);
+      border: 1px solid transparent;
+      background: transparent;
+      color: #52525b;
+      font-family: 'Geist Mono', monospace;
+      font-size: 13px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: default;
+    }
+
+    .cal-day.available {
+      background: var(--well);
+      border-color: var(--border);
+      color: var(--foreground);
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .cal-day.available:hover {
+      background: var(--raised);
+      border-color: rgba(255, 255, 255, 0.32);
+    }
+
+    .cal-day.selected {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: var(--primary-foreground);
+      font-weight: 600;
+    }
+
+    /* Slots */
+    .back-link {
+      background: none;
+      border: none;
+      color: var(--muted-foreground);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      padding: 0;
+      margin-bottom: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .back-link:hover {
+      color: var(--foreground);
+    }
+
+    .selected-date-label {
+      font-size: 14.5px;
+      font-weight: 600;
+      margin-bottom: 12px;
+      text-transform: capitalize;
+    }
+
+    .slots-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .slot-btn {
+      background: var(--well);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--foreground);
+      font-family: 'Geist Mono', monospace;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 10px 8px;
+      cursor: pointer;
+      transition: all 0.12s;
+    }
+
+    .slot-btn:hover {
+      background: var(--raised);
+      border-color: rgba(255, 255, 255, 0.28);
+    }
+
+    .slot-btn.selected {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: var(--primary-foreground);
+      font-weight: 600;
+    }
+
+    /* Confirmation */
+    .confirm-box {
+      text-align: center;
+      padding: 6px 2px;
+    }
+
+    .confirm-icon {
+      width: 48px;
+      height: 48px;
+      margin: 0 auto 14px;
+      border-radius: 50%;
+      background: rgba(0, 217, 126, 0.12);
+      border: 1px solid rgba(0, 217, 126, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      color: var(--live);
+    }
+
+    .confirm-title {
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+    }
+
+    .confirm-details {
+      background: var(--well);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-top: 14px;
+      text-align: left;
+      font-size: 13px;
+    }
+
+    .confirm-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 5px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .confirm-row:last-child {
+      border-bottom: none;
+    }
+
+    .confirm-row span:first-child {
+      color: var(--muted-foreground);
+    }
+
+    .confirm-row strong {
+      font-weight: 500;
+      text-align: right;
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 11.5px;
+      color: #71717a;
+      margin-top: 18px;
+    }
+
+    .footer-note a {
+      color: var(--muted-foreground);
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-wash"></div>
+  <div class="bg-grain"></div>
+
+  <div class="container">
+    <header class="header">
+      <div class="brand">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 370 310" fill="none">
+          <defs>
+            <linearGradient id="back" x1="10" y1="190" x2="220" y2="20" gradientUnits="userSpaceOnUse"><stop stop-color="#bd35f5"/><stop offset=".45" stop-color="#642afa"/><stop offset="1" stop-color="#4388ff"/></linearGradient>
+            <linearGradient id="middle" x1="0" y1="180" x2="220" y2="30" gradientUnits="userSpaceOnUse"><stop stop-color="#09d8ef"/><stop offset=".45" stop-color="#075bf4"/><stop offset="1" stop-color="#00d9ee"/></linearGradient>
+            <linearGradient id="front" x1="0" y1="200" x2="220" y2="35" gradientUnits="userSpaceOnUse"><stop stop-color="#11e5e2"/><stop offset=".4" stop-color="#049cda"/><stop offset="1" stop-color="#00edb5"/></linearGradient>
+            <path id="panel" d="M0 123 Q0 105 16 97 L190 10 Q220 -5 220 25 V115 Q220 133 204 141 L30 228 Q0 243 0 213Z"/>
+          </defs>
+          <g transform="translate(5 0)"><use href="#panel" fill="url(#back)"/></g>
+          <g transform="translate(75 36)"><use href="#panel" fill="url(#middle)" fill-opacity=".86"/></g>
+          <g transform="translate(145 72)"><use href="#panel" fill="url(#front)" fill-opacity=".88"/></g>
+        </svg>
+        <span class="brand-name">MeliFlow</span>
+      </div>
+
+      <div>
+        <span class="live-pill">
+          <span class="live-dot"></span>
+          DEMO 1 A 1 · 30 MIN
+        </span>
+      </div>
+
+      <h1>
+        Tu cuenta de MercadoLibre,
+        <span class="lava-text">atendida en automático</span>
+      </h1>
+      <p class="subtitle">MeliFlow se ocupa de la operación diaria de tu cuenta. Reservá 30 minutos con el equipo y miralo funcionando.</p>
+    </header>
+
+    <main class="card">
+      <!-- STEP 1: FORMULARIO -->
+      <section id="step-form">
+        <div class="card-header">
+          <span class="card-title">Tus datos de contacto</span>
+          <span class="step-badge">1 / 2</span>
+        </div>
+
+        <form id="lead-form" novalidate>
+          <div class="form-group">
+            <label for="fullName">Nombre y apellido <span class="req">*</span></label>
+            <input type="text" id="fullName" name="fullName" placeholder="Ej: Juan Pérez" autocomplete="name" required />
+            <div class="error-msg" id="err-fullName">Ingresá tu nombre.</div>
+          </div>
+
+          <div class="form-group">
+            <label for="email">Correo electrónico <span class="req">*</span></label>
+            <input type="email" id="email" name="email" placeholder="nombre@tuempresa.com" autocomplete="email" required />
+            <div class="error-msg" id="err-email">Ingresá un correo válido.</div>
+          </div>
+
+          <div class="form-group">
+            <label for="phone">Número de teléfono (WhatsApp) <span class="req">*</span></label>
+            <div class="phone-row">
+              <div class="select-wrap">
+                <select id="countryCode" name="countryCode" aria-label="Código de país">
+                  <option value="+54" selected>AR +54</option>
+                  <option value="+52">MX +52</option>
+                  <option value="+56">CL +56</option>
+                  <option value="+57">CO +57</option>
+                  <option value="+598">UY +598</option>
+                  <option value="+1">US +1</option>
+                </select>
+              </div>
+              <input type="tel" id="phone" name="phone" placeholder="11 2345 6789" autocomplete="tel-national" inputmode="tel" required />
+            </div>
+            <div class="error-msg" id="err-phone">Ingresá un número de teléfono válido.</div>
+          </div>
+
+          <div class="form-group">
+            <label for="skus">Cantidad de SKUs <span class="req">*</span></label>
+            <div class="select-wrap">
+              <select id="skus" name="skus" required>
+                <option value="" disabled selected>Seleccioná un rango</option>
+                <option value="0-500">0 a 500 SKUs</option>
+                <option value="501-2000">501 a 2.000 SKUs</option>
+                <option value="+2000">+2.000 SKUs</option>
+              </select>
+            </div>
+            <div class="error-msg" id="err-skus">Seleccioná tu cantidad aproximada de SKUs.</div>
+          </div>
+
+          <button type="submit" class="btn-primary" id="btn-submit-form">
+            Agendar una demo
+            <span aria-hidden="true">→</span>
+          </button>
+        </form>
+      </section>
+
+      <!-- STEP 2: CALENDARIO INLINE -->
+      <section id="step-calendar" class="hidden">
+        <div class="card-header">
+          <span class="card-title">Elegí día y horario</span>
+          <span class="step-badge">2 / 2</span>
+        </div>
+
+        <p class="cal-sub">Hora de Buenos Aires (GMT-3). Reunión de 30 min con Máximo y Valentino.</p>
+
+        <div id="cal-month-view">
+          <div class="cal-header">
+            <button type="button" class="cal-nav" id="cal-prev" aria-label="Mes anterior">‹</button>
+            <div class="cal-month" id="cal-month-label"></div>
+            <button type="button" class="cal-nav" id="cal-next" aria-label="Mes siguiente">›</button>
+          </div>
+          <div class="cal-weekdays">
+            <span>LUN</span><span>MAR</span><span>MIÉ</span><span>JUE</span><span>VIE</span><span>SÁB</span><span>DOM</span>
+          </div>
+          <div class="cal-grid" id="cal-grid"></div>
+        </div>
+
+        <div id="cal-slots-view" class="hidden">
+          <button type="button" class="back-link" id="btn-back-days">‹ Cambiar día</button>
+          <div class="selected-date-label" id="selected-date-label"></div>
+          <div class="slots-grid" id="slots-grid"></div>
+          <button type="button" class="btn-primary" id="btn-confirm-slot" disabled>Confirmar reunión (30 min)</button>
+        </div>
+      </section>
+
+      <!-- STEP 3: CONFIRMACIÓN -->
+      <section id="step-confirmed" class="hidden">
+        <div class="confirm-box">
+          <div class="confirm-icon">✓</div>
+          <h2 class="confirm-title">¡Tu demo está confirmada!</h2>
+          <p class="cal-sub">Enviamos la invitación de Google Calendar con el link de Google Meet a tu correo.</p>
+          <div class="confirm-details" id="confirm-details"></div>
+        </div>
+      </section>
+    </main>
+
+    <p class="footer-note">
+      Al agendar aceptás nuestra <a href="https://meliflow.ar/politicas" target="_blank" rel="noopener">Política de Privacidad</a>.
+    </p>
+  </div>
+
+  <script>
+    const CLOUD_WEBHOOK_URL = "REEMPLAZAR_CON_URL_GOOGLE_APPS_SCRIPT_EXEC";
+
+    const TIME_SLOTS_30M = [
+      "09:30", "10:00", "10:30", "11:00", "11:30", "12:00",
+      "14:00", "14:30", "15:00", "15:30", "16:00", "16:30", "17:00", "17:30"
+    ];
+
+    const state = {
+      lead: null,
+      leadEventId: null,
+      formStartedTracked: false,
+      viewDate: new Date(),
+      selectedDateStr: null,
+      selectedSlot: null,
+      tracking: {}
+    };
+
+    function getCookie(name) {
+      const m = document.cookie.match(new RegExp('(^| )' + name + '=([^;]+)'));
+      return m ? decodeURIComponent(m[2]) : '';
+    }
+
+    function captureTrackingParams() {
+      const params = new URLSearchParams(window.location.search);
+      const keys = [
+        'utm_source', 'utm_medium', 'utm_campaign', 'utm_id',
+        'utm_content', 'utm_term', 'hsa_acc', 'hsa_cam',
+        'hsa_grp', 'hsa_ad', 'hsa_src', 'hsa_net', 'fbclid'
+      ];
+      const out = { page_url: window.location.href };
+      keys.forEach(k => { if (params.get(k)) out[k] = params.get(k); });
+      out.fbp = getCookie('_fbp');
+      out.fbc = getCookie('_fbc') || (out.fbclid ? `fb.1.${Date.now()}.${out.fbclid}` : '');
+      state.tracking = out;
+    }
+    captureTrackingParams();
+
+    function genEventId(prefix) {
+      return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+    }
+
+    function firePixel(eventName, customData, eventId) {
+      try {
+        if (typeof fbq === 'function') {
+          fbq('track', eventName, customData || {}, { eventID: eventId });
+        }
+      } catch (err) {
+        console.warn("[MeliFlow] Pixel warning:", err);
+      }
+    }
+
+    async function sendToCloudBackend(payload) {
+      if (!CLOUD_WEBHOOK_URL || CLOUD_WEBHOOK_URL.includes("REEMPLAZAR")) {
+        console.warn("[MeliFlow] CLOUD_WEBHOOK_URL no configurada aún. Payload:", payload);
+        return { ok: true, simulated: true };
+      }
+      try {
+        const res = await fetch(CLOUD_WEBHOOK_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        return await res.json();
+      } catch (err) {
+        console.error("[MeliFlow] Error enviando al backend:", err);
+        return { ok: false, error: err.message };
+      }
+    }
+
+    document.getElementById('lead-form').addEventListener('focusin', () => {
+      if (!state.formStartedTracked) {
+        state.formStartedTracked = true;
+        firePixel('ViewContent', { content_name: 'MeliFlow Demo Form' }, genEventId('vc'));
+      }
+    });
+
+    function setError(id, show) {
+      document.getElementById(id).classList.toggle('visible', show);
+    }
+
+    document.getElementById('lead-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fullName = document.getElementById('fullName').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const countryCode = document.getElementById('countryCode').value;
+      const phoneRaw = document.getElementById('phone').value.replace(/[^\d]/g, '');
+      const skus = document.getElementById('skus').value;
+
+      const validName = fullName.length >= 2;
+      const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+      const validPhone = phoneRaw.length >= 8;
+      const validSkus = Boolean(skus);
+
+      setError('err-fullName', !validName);
+      setError('err-email', !validEmail);
+      setError('err-phone', !validPhone);
+      setError('err-skus', !validSkus);
+
+      if (!validName || !validEmail || !validPhone || !validSkus) return;
+
+      const btn = document.getElementById('btn-submit-form');
+      btn.disabled = true;
+      btn.textContent = "Cargando horarios...";
+
+      const fullPhone = `${countryCode}${phoneRaw}`;
+      const leadEventId = genEventId('lead');
+      state.leadEventId = leadEventId;
+      state.lead = { fullName, email, phone: fullPhone, skus };
+
+      firePixel('Lead', { sku_range: skus, content_name: 'MeliFlow Demo Step 1' }, leadEventId);
+
+      await sendToCloudBackend({
+        action: 'lead',
+        event_id: leadEventId,
+        lead: state.lead,
+        tracking: state.tracking
+      });
+
+      document.getElementById('step-form').classList.add('hidden');
+      document.getElementById('step-calendar').classList.remove('hidden');
+      renderCalendar();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    function getArgentinaToday() {
+      const nowStr = new Date().toLocaleString('en-US', { timeZone: 'America/Argentina/Buenos_Aires' });
+      const d = new Date(nowStr);
+      d.setHours(0, 0, 0, 0);
+      return d;
+    }
+
+    function renderCalendar() {
+      const today = getArgentinaToday();
+      const year = state.viewDate.getFullYear();
+      const month = state.viewDate.getMonth();
+
+      const monthNames = [
+        'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
+        'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
+      ];
+      document.getElementById('cal-month-label').textContent = `${monthNames[month]} ${year}`;
+
+      const prevBtn = document.getElementById('cal-prev');
+      prevBtn.disabled = (year === today.getFullYear() && month <= today.getMonth());
+
+      const grid = document.getElementById('cal-grid');
+      grid.innerHTML = '';
+
+      const firstDay = new Date(year, month, 1);
+      let startOffset = firstDay.getDay() - 1;
+      if (startOffset < 0) startOffset = 6;
+
+      for (let i = 0; i < startOffset; i++) {
+        grid.appendChild(document.createElement('div'));
+      }
+
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      for (let day = 1; day <= daysInMonth; day++) {
+        const dateObj = new Date(year, month, day);
+        const dow = dateObj.getDay();
+        const isWeekday = dow >= 1 && dow <= 5;
+        const isFutureOrToday = dateObj >= today;
+        const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'cal-day';
+        btn.textContent = day;
+
+        if (isWeekday && isFutureOrToday) {
+          btn.classList.add('available');
+          if (state.selectedDateStr === dateStr) btn.classList.add('selected');
+          btn.addEventListener('click', () => selectDate(dateStr, dateObj));
+        } else {
+          btn.disabled = true;
+        }
+        grid.appendChild(btn);
+      }
+    }
+
+    document.getElementById('cal-prev').addEventListener('click', () => {
+      state.viewDate.setMonth(state.viewDate.getMonth() - 1);
+      renderCalendar();
+    });
+
+    document.getElementById('cal-next').addEventListener('click', () => {
+      state.viewDate.setMonth(state.viewDate.getMonth() + 1);
+      renderCalendar();
+    });
+
+    function selectDate(dateStr, dateObj) {
+      state.selectedDateStr = dateStr;
+      state.selectedSlot = null;
+      document.getElementById('btn-confirm-slot').disabled = true;
+
+      const label = dateObj.toLocaleDateString('es-AR', {
+        weekday: 'long', day: 'numeric', month: 'long'
+      });
+      document.getElementById('selected-date-label').textContent = label;
+
+      const slotsGrid = document.getElementById('slots-grid');
+      slotsGrid.innerHTML = '';
+
+      TIME_SLOTS_30M.forEach(slot => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'slot-btn';
+        b.textContent = slot;
+        b.addEventListener('click', () => {
+          document.querySelectorAll('.slot-btn').forEach(x => x.classList.remove('selected'));
+          b.classList.add('selected');
+          state.selectedSlot = slot;
+          document.getElementById('btn-confirm-slot').disabled = false;
+        });
+        slotsGrid.appendChild(b);
+      });
+
+      document.getElementById('cal-month-view').classList.add('hidden');
+      document.getElementById('cal-slots-view').classList.remove('hidden');
+    }
+
+    document.getElementById('btn-back-days').addEventListener('click', () => {
+      document.getElementById('cal-slots-view').classList.add('hidden');
+      document.getElementById('cal-month-view').classList.remove('hidden');
+    });
+
+    document.getElementById('btn-confirm-slot').addEventListener('click', async () => {
+      if (!state.selectedDateStr || !state.selectedSlot) return;
+
+      const btn = document.getElementById('btn-confirm-slot');
+      btn.disabled = true;
+      btn.textContent = "Agendando reunión...";
+
+      const scheduleEventId = genEventId('sched');
+
+      firePixel('Schedule', {
+        sku_range: state.lead.skus,
+        meeting_date: state.selectedDateStr,
+        meeting_time: state.selectedSlot,
+        duration_minutes: 30
+      }, scheduleEventId);
+
+      await sendToCloudBackend({
+        action: 'schedule',
+        event_id: scheduleEventId,
+        lead: state.lead,
+        meeting: {
+          date: state.selectedDateStr,
+          time: state.selectedSlot,
+          duration_minutes: 30,
+          timezone: 'America/Argentina/Buenos_Aires'
+        },
+        tracking: state.tracking
+      });
+
+      document.getElementById('confirm-details').innerHTML = `
+        <div class="confirm-row"><span>Fecha</span><strong>${state.selectedDateStr}</strong></div>
+        <div class="confirm-row"><span>Horario</span><strong>${state.selectedSlot} hs (30 min)</strong></div>
+        <div class="confirm-row"><span>Equipo</span><strong>Máximo & Valentino</strong></div>
+        <div class="confirm-row"><span>SKUs</span><strong>${state.lead.skus}</strong></div>
+        <div class="confirm-row"><span>Invitación a</span><strong>${state.lead.email}</strong></div>
+      `;
+
+      document.getElementById('step-calendar').classList.add('hidden');
+      document.getElementById('step-confirmed').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  </script>
+</body>
+</html>
