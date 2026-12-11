@@ -330,6 +330,48 @@
       display: block;
     }
 
+    .radio-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .radio-option {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--well);
+      border: 1px solid var(--input-border);
+      border-radius: var(--radius);
+      cursor: pointer;
+      font-size: 13.5px;
+      font-weight: 400;
+      color: var(--foreground);
+      margin-bottom: 0;
+      transition: border-color 0.15s, background-color 0.15s;
+    }
+
+    .radio-option:hover {
+      background: var(--raised);
+    }
+
+    .radio-option input[type="radio"] {
+      width: 16px;
+      height: 16px;
+      padding: 0;
+      margin: 0;
+      accent-color: #fafafa;
+      appearance: auto;
+      flex-shrink: 0;
+      box-shadow: none;
+    }
+
+    .radio-option:has(input:checked) {
+      border-color: rgba(255, 255, 255, 0.45);
+      background: #181818;
+    }
+
     .hidden {
       display: none !important;
     }
@@ -634,6 +676,25 @@
           </div>
 
           <div class="form-group">
+            <label>¿Qué te describe mejor? <span class="req">*</span></label>
+            <div class="radio-group" id="sellerTypeGroup">
+              <label class="radio-option">
+                <input type="radio" name="sellerType" value="seller" />
+                <span>Vendo en Mercado Libre</span>
+              </label>
+              <label class="radio-option">
+                <input type="radio" name="sellerType" value="agency" />
+                <span>Soy agencia de Mercado Libre</span>
+              </label>
+              <label class="radio-option">
+                <input type="radio" name="sellerType" value="non_seller" />
+                <span>Todavía no vendo en Mercado Libre</span>
+              </label>
+            </div>
+            <div class="error-msg" id="err-sellerType">Seleccioná una opción.</div>
+          </div>
+
+          <div class="form-group">
             <label for="skus">Cantidad de SKUs <span class="req">*</span></label>
             <div class="select-wrap">
               <select id="skus" name="skus" required>
@@ -762,36 +823,84 @@
       document.getElementById(id).classList.toggle('visible', show);
     }
 
+    function qualifyLead(sellerType, skus) {
+      if (sellerType === 'non_seller') {
+        return { tier: 'unqualified', label: 'No vende en ML (Baja prioridad)', value: 0 };
+      }
+      if (skus === '+2000' || sellerType === 'agency') {
+        return { tier: 'enterprise_ticket', label: 'Ticket Alto (+2.000 SKUs / Agencia)', value: 500 };
+      }
+      if (skus === '501-2000') {
+        return { tier: 'high_ticket', label: 'Ticket Medio-Alto (501-2.000 SKUs)', value: 200 };
+      }
+      return { tier: 'standard', label: 'Ticket Inicial (0-500 SKUs)', value: 50 };
+    }
+
     document.getElementById('lead-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const fullName = document.getElementById('fullName').value.trim();
       const email = document.getElementById('email').value.trim();
       const countryCode = document.getElementById('countryCode').value;
       const phoneRaw = document.getElementById('phone').value.replace(/[^\d]/g, '');
+      const sellerTypeEl = document.querySelector('input[name="sellerType"]:checked');
+      const sellerType = sellerTypeEl ? sellerTypeEl.value : '';
       const skus = document.getElementById('skus').value;
 
       const validName = fullName.length >= 2;
       const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
       const validPhone = phoneRaw.length >= 8;
+      const validSellerType = Boolean(sellerType);
       const validSkus = Boolean(skus);
 
       setError('err-fullName', !validName);
       setError('err-email', !validEmail);
       setError('err-phone', !validPhone);
+      setError('err-sellerType', !validSellerType);
       setError('err-skus', !validSkus);
 
-      if (!validName || !validEmail || !validPhone || !validSkus) return;
+      if (!validName || !validEmail || !validPhone || !validSellerType || !validSkus) return;
 
       const btn = document.getElementById('btn-submit-form');
       btn.disabled = true;
       btn.textContent = "Cargando horarios...";
 
       const fullPhone = `${countryCode}${phoneRaw}`;
+      const qualification = qualifyLead(sellerType, skus);
       const leadEventId = genEventId('lead');
       state.leadEventId = leadEventId;
-      state.lead = { fullName, email, phone: fullPhone, skus };
+      state.lead = {
+        fullName,
+        email,
+        phone: fullPhone,
+        sellerType,
+        skus,
+        leadTier: qualification.tier,
+        leadLabel: qualification.label,
+        estimatedValue: qualification.value
+      };
 
-      firePixel('Lead', { sku_range: skus, content_name: 'MeliFlow Demo Step 1' }, leadEventId);
+      firePixel('Lead', {
+        seller_type: sellerType,
+        sku_range: skus,
+        lead_tier: qualification.tier,
+        value: qualification.value,
+        currency: 'USD',
+        content_name: 'MeliFlow Demo Step 1'
+      }, leadEventId);
+
+      if (qualification.tier !== 'unqualified') {
+        try {
+          if (typeof fbq === 'function') {
+            fbq('trackCustom', 'QualifiedLead', {
+              seller_type: sellerType,
+              sku_range: skus,
+              lead_tier: qualification.tier,
+              value: qualification.value,
+              currency: 'USD'
+            });
+          }
+        } catch (err) {}
+      }
 
       await sendToCloudBackend({
         action: 'lead',
@@ -846,7 +955,7 @@
           name: lead.fullName,
           email: lead.email,
           guests: ["valentino@meliflow.ar"],
-          notes: `Teléfono / WhatsApp: ${lead.phone}\nCantidad de SKUs: ${lead.skus}`
+          notes: `Teléfono / WhatsApp: ${lead.phone}\nPerfil: ${lead.sellerType}\nCantidad de SKUs: ${lead.skus}\nCalificación: ${lead.leadLabel} (Valor est.: USD ${lead.estimatedValue})`
         }
       });
 
@@ -865,7 +974,11 @@
           const scheduleEventId = genEventId('sched');
 
           firePixel('Schedule', {
+            seller_type: lead.sellerType,
             sku_range: lead.skus,
+            lead_tier: lead.leadTier,
+            value: lead.estimatedValue,
+            currency: 'USD',
             meeting_start: startTime,
             duration_minutes: 30
           }, scheduleEventId);
