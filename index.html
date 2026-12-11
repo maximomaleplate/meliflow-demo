@@ -735,6 +735,20 @@
           <div class="confirm-details" id="confirm-details"></div>
         </div>
       </section>
+
+      <!-- STEP 3B: NO CALIFICADO (No vende en ML) -->
+      <section id="step-disqualified" class="hidden">
+        <div class="confirm-box">
+          <h2 class="confirm-title">¡Gracias por tu interés en MeliFlow!</h2>
+          <p class="cal-sub" style="margin-top:8px;">
+            Actualmente nuestras demos 1 a 1 están enfocadas en vendedores activos y agencias de Mercado Libre.
+            Guardamos tu contacto para avisarte cuando lancemos herramientas para nuevas cuentas.
+          </p>
+          <a href="https://meliflow.ar" class="btn-primary" style="text-decoration:none;margin-top:12px;">
+            Conocer más en meliflow.ar →
+          </a>
+        </div>
+      </section>
     </main>
 
     <p class="footer-note">
@@ -879,6 +893,22 @@
         estimatedValue: qualification.value
       };
 
+      if (sellerType === 'non_seller') {
+        try {
+          if (typeof fbq === 'function') {
+            fbq('trackCustom', 'DisqualifiedLead', {
+              seller_type: sellerType,
+              sku_range: skus
+            });
+          }
+        } catch (err) {}
+
+        document.getElementById('step-form').classList.add('hidden');
+        document.getElementById('step-disqualified').classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+
       firePixel('Lead', {
         seller_type: sellerType,
         sku_range: skus,
@@ -888,19 +918,17 @@
         content_name: 'MeliFlow Demo Step 1'
       }, leadEventId);
 
-      if (qualification.tier !== 'unqualified') {
-        try {
-          if (typeof fbq === 'function') {
-            fbq('trackCustom', 'QualifiedLead', {
-              seller_type: sellerType,
-              sku_range: skus,
-              lead_tier: qualification.tier,
-              value: qualification.value,
-              currency: 'USD'
-            });
-          }
-        } catch (err) {}
-      }
+      try {
+        if (typeof fbq === 'function') {
+          fbq('trackCustom', 'QualifiedLead', {
+            seller_type: sellerType,
+            sku_range: skus,
+            lead_tier: qualification.tier,
+            value: qualification.value,
+            currency: 'USD'
+          });
+        }
+      } catch (err) {}
 
       await sendToCloudBackend({
         action: 'lead',
