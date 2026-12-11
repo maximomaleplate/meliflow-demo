@@ -694,7 +694,7 @@
             <div class="error-msg" id="err-sellerType">Seleccioná una opción.</div>
           </div>
 
-          <div class="form-group">
+          <div class="form-group" id="skus-group">
             <label for="skus">Cantidad de SKUs <span class="req">*</span></label>
             <div class="select-wrap">
               <select id="skus" name="skus" required>
@@ -850,6 +850,24 @@
       return { tier: 'standard', label: 'Ticket Inicial (0-500 SKUs)', value: 50 };
     }
 
+    // Ocultar/mostrar SKUs según perfil
+    document.querySelectorAll('input[name="sellerType"]').forEach((radio) => {
+      radio.addEventListener('change', () => {
+        const skusGroup = document.getElementById('skus-group');
+        const skusSelect = document.getElementById('skus');
+        const submitBtn = document.getElementById('btn-submit-form');
+        if (radio.value === 'non_seller' && radio.checked) {
+          skusGroup.classList.add('hidden');
+          skusSelect.value = '';
+          setError('err-skus', false);
+          submitBtn.textContent = 'Continuar →';
+        } else if (radio.checked) {
+          skusGroup.classList.remove('hidden');
+          submitBtn.textContent = 'Agendar una demo →';
+        }
+      });
+    });
+
     document.getElementById('lead-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const fullName = document.getElementById('fullName').value.trim();
@@ -858,13 +876,13 @@
       const phoneRaw = document.getElementById('phone').value.replace(/[^\d]/g, '');
       const sellerTypeEl = document.querySelector('input[name="sellerType"]:checked');
       const sellerType = sellerTypeEl ? sellerTypeEl.value : '';
-      const skus = document.getElementById('skus').value;
+      const skus = sellerType === 'non_seller' ? '' : document.getElementById('skus').value;
 
       const validName = fullName.length >= 2;
       const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
       const validPhone = phoneRaw.length >= 8;
       const validSellerType = Boolean(sellerType);
-      const validSkus = Boolean(skus);
+      const validSkus = sellerType === 'non_seller' ? true : Boolean(skus);
 
       setError('err-fullName', !validName);
       setError('err-email', !validEmail);
