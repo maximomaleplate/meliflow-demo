@@ -653,7 +653,7 @@
         </form>
       </section>
 
-      <!-- STEP 2: CALENDARIO INLINE -->
+      <!-- STEP 2: CALENDARIO INLINE (CAL.COM REAL CON GOOGLE CALENDAR) -->
       <section id="step-calendar" class="hidden">
         <div class="card-header">
           <span class="card-title">Elegí día y horario</span>
@@ -662,24 +662,7 @@
 
         <p class="cal-sub">Hora de Buenos Aires (GMT-3). Reunión de 30 min con Máximo y Valentino.</p>
 
-        <div id="cal-month-view">
-          <div class="cal-header">
-            <button type="button" class="cal-nav" id="cal-prev" aria-label="Mes anterior">‹</button>
-            <div class="cal-month" id="cal-month-label"></div>
-            <button type="button" class="cal-nav" id="cal-next" aria-label="Mes siguiente">›</button>
-          </div>
-          <div class="cal-weekdays">
-            <span>LUN</span><span>MAR</span><span>MIÉ</span><span>JUE</span><span>VIE</span><span>SÁB</span><span>DOM</span>
-          </div>
-          <div class="cal-grid" id="cal-grid"></div>
-        </div>
-
-        <div id="cal-slots-view" class="hidden">
-          <button type="button" class="back-link" id="btn-back-days">‹ Cambiar día</button>
-          <div class="selected-date-label" id="selected-date-label"></div>
-          <div class="slots-grid" id="slots-grid"></div>
-          <button type="button" class="btn-primary" id="btn-confirm-slot" disabled>Confirmar reunión (30 min)</button>
-        </div>
+        <div id="my-cal-inline" style="width:100%;min-height:520px;overflow:auto;"></div>
       </section>
 
       <!-- STEP 3: CONFIRMACIÓN -->
@@ -819,153 +802,95 @@
 
       document.getElementById('step-form').classList.add('hidden');
       document.getElementById('step-calendar').classList.remove('hidden');
-      renderCalendar();
+      initCalComInline(state.lead);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     });
 
-    function getArgentinaToday() {
-      const nowStr = new Date().toLocaleString('en-US', { timeZone: 'America/Argentina/Buenos_Aires' });
-      const d = new Date(nowStr);
-      d.setHours(0, 0, 0, 0);
-      return d;
-    }
+    // --- 3. Cal.com Inline Embed (30 min conectado a Google Calendar de Máximo y Valentino) ---
+    function initCalComInline(lead) {
+      (function (C, A, L) {
+        let p = function (a, ar) { a.q.push(ar); };
+        let d = C.document;
+        C.Cal = C.Cal || function () {
+          let cal = C.Cal;
+          let ar = arguments;
+          if (!cal.loaded) {
+            cal.ns = {};
+            cal.q = cal.q || [];
+            d.head.appendChild(d.createElement("script")).src = A;
+            cal.loaded = true;
+          }
+          if (ar[0] === L) {
+            const api = function () { p(api, arguments); };
+            const namespace = ar[1];
+            api.q = api.q || [];
+            if (typeof namespace === "string") {
+              cal.ns[namespace] = cal.ns[namespace] || api;
+              p(cal.ns[namespace], ar);
+              p(cal, ["initNamespace", namespace]);
+            } else p(cal, ar);
+            return;
+          }
+          p(cal, ar);
+        };
+      })(window, "https://app.cal.com/embed/embed.js", "init");
 
-    function renderCalendar() {
-      const today = getArgentinaToday();
-      const year = state.viewDate.getFullYear();
-      const month = state.viewDate.getMonth();
+      Cal("init", "demo30", { origin: "https://app.cal.com" });
 
-      const monthNames = [
-        'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
-        'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
-      ];
-      document.getElementById('cal-month-label').textContent = `${monthNames[month]} ${year}`;
-
-      const prevBtn = document.getElementById('cal-prev');
-      prevBtn.disabled = (year === today.getFullYear() && month <= today.getMonth());
-
-      const grid = document.getElementById('cal-grid');
-      grid.innerHTML = '';
-
-      const firstDay = new Date(year, month, 1);
-      let startOffset = firstDay.getDay() - 1;
-      if (startOffset < 0) startOffset = 6;
-
-      for (let i = 0; i < startOffset; i++) {
-        grid.appendChild(document.createElement('div'));
-      }
-
-      const daysInMonth = new Date(year, month + 1, 0).getDate();
-      for (let day = 1; day <= daysInMonth; day++) {
-        const dateObj = new Date(year, month, day);
-        const dow = dateObj.getDay();
-        const isWeekday = dow >= 1 && dow <= 5;
-        const isFutureOrToday = dateObj >= today;
-        const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'cal-day';
-        btn.textContent = day;
-
-        if (isWeekday && isFutureOrToday) {
-          btn.classList.add('available');
-          if (state.selectedDateStr === dateStr) btn.classList.add('selected');
-          btn.addEventListener('click', () => selectDate(dateStr, dateObj));
-        } else {
-          btn.disabled = true;
+      Cal.ns.demo30("inline", {
+        elementOrSelector: "#my-cal-inline",
+        calLink: "maximo-maleplate-ovejero-eysqyj/30min",
+        layout: "month_view",
+        config: {
+          theme: "dark",
+          name: lead.fullName,
+          email: lead.email,
+          guests: ["valentino@meliflow.ar"],
+          notes: `Teléfono / WhatsApp: ${lead.phone}\nCantidad de SKUs: ${lead.skus}`
         }
-        grid.appendChild(btn);
-      }
+      });
+
+      Cal.ns.demo30("ui", {
+        theme: "dark",
+        styles: { branding: { brandColor: "#ebebeb" } },
+        hideEventTypeDetails: true,
+        layout: "month_view"
+      });
+
+      Cal.ns.demo30("on", {
+        action: "bookingSuccessful",
+        callback: (e) => {
+          const detail = (e && e.detail && e.detail.data) || {};
+          const startTime = detail.date || detail.startTime || "";
+          const scheduleEventId = genEventId('sched');
+
+          firePixel('Schedule', {
+            sku_range: lead.skus,
+            meeting_start: startTime,
+            duration_minutes: 30
+          }, scheduleEventId);
+
+          sendToCloudBackend({
+            action: 'schedule',
+            event_id: scheduleEventId,
+            lead: lead,
+            meeting: { start: startTime, duration_minutes: 30 },
+            tracking: state.tracking
+          });
+
+          document.getElementById('confirm-details').innerHTML = `
+            <div class="confirm-row"><span>Reunión</span><strong>Demo MeliFlow (30 min)</strong></div>
+            <div class="confirm-row"><span>Equipo</span><strong>Máximo & Valentino</strong></div>
+            <div class="confirm-row"><span>SKUs</span><strong>${lead.skus}</strong></div>
+            <div class="confirm-row"><span>Invitación a</span><strong>${lead.email}</strong></div>
+          `;
+
+          document.getElementById('step-calendar').classList.add('hidden');
+          document.getElementById('step-confirmed').classList.remove('hidden');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      });
     }
-
-    document.getElementById('cal-prev').addEventListener('click', () => {
-      state.viewDate.setMonth(state.viewDate.getMonth() - 1);
-      renderCalendar();
-    });
-
-    document.getElementById('cal-next').addEventListener('click', () => {
-      state.viewDate.setMonth(state.viewDate.getMonth() + 1);
-      renderCalendar();
-    });
-
-    function selectDate(dateStr, dateObj) {
-      state.selectedDateStr = dateStr;
-      state.selectedSlot = null;
-      document.getElementById('btn-confirm-slot').disabled = true;
-
-      const label = dateObj.toLocaleDateString('es-AR', {
-        weekday: 'long', day: 'numeric', month: 'long'
-      });
-      document.getElementById('selected-date-label').textContent = label;
-
-      const slotsGrid = document.getElementById('slots-grid');
-      slotsGrid.innerHTML = '';
-
-      TIME_SLOTS_30M.forEach(slot => {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'slot-btn';
-        b.textContent = slot;
-        b.addEventListener('click', () => {
-          document.querySelectorAll('.slot-btn').forEach(x => x.classList.remove('selected'));
-          b.classList.add('selected');
-          state.selectedSlot = slot;
-          document.getElementById('btn-confirm-slot').disabled = false;
-        });
-        slotsGrid.appendChild(b);
-      });
-
-      document.getElementById('cal-month-view').classList.add('hidden');
-      document.getElementById('cal-slots-view').classList.remove('hidden');
-    }
-
-    document.getElementById('btn-back-days').addEventListener('click', () => {
-      document.getElementById('cal-slots-view').classList.add('hidden');
-      document.getElementById('cal-month-view').classList.remove('hidden');
-    });
-
-    document.getElementById('btn-confirm-slot').addEventListener('click', async () => {
-      if (!state.selectedDateStr || !state.selectedSlot) return;
-
-      const btn = document.getElementById('btn-confirm-slot');
-      btn.disabled = true;
-      btn.textContent = "Agendando reunión...";
-
-      const scheduleEventId = genEventId('sched');
-
-      firePixel('Schedule', {
-        sku_range: state.lead.skus,
-        meeting_date: state.selectedDateStr,
-        meeting_time: state.selectedSlot,
-        duration_minutes: 30
-      }, scheduleEventId);
-
-      await sendToCloudBackend({
-        action: 'schedule',
-        event_id: scheduleEventId,
-        lead: state.lead,
-        meeting: {
-          date: state.selectedDateStr,
-          time: state.selectedSlot,
-          duration_minutes: 30,
-          timezone: 'America/Argentina/Buenos_Aires'
-        },
-        tracking: state.tracking
-      });
-
-      document.getElementById('confirm-details').innerHTML = `
-        <div class="confirm-row"><span>Fecha</span><strong>${state.selectedDateStr}</strong></div>
-        <div class="confirm-row"><span>Horario</span><strong>${state.selectedSlot} hs (30 min)</strong></div>
-        <div class="confirm-row"><span>Equipo</span><strong>Máximo & Valentino</strong></div>
-        <div class="confirm-row"><span>SKUs</span><strong>${state.lead.skus}</strong></div>
-        <div class="confirm-row"><span>Invitación a</span><strong>${state.lead.email}</strong></div>
-      `;
-
-      document.getElementById('step-calendar').classList.add('hidden');
-      document.getElementById('step-confirmed').classList.remove('hidden');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    });
   </script>
 </body>
 </html>
